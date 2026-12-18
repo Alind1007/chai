@@ -2438,6 +2438,27 @@ describe('assert', function () {
     });
   });
 
+  it('formats symbol keys in change, increase and decrease assertions', function() {
+    var key = Symbol('count');
+    var obj = { [key]: 1 };
+    var increment = function() { obj[key]++; };
+    var decrement = function() { obj[key]--; };
+
+    assert.changes(increment, obj, key);
+    assert.increases(increment, obj, key);
+    assert.decreases(decrement, obj, key);
+
+    err(function() {
+      assert.changes(function() {}, obj, key);
+    }, 'expected [Symbol(count)] to change');
+    err(function() {
+      assert.increasesBy(increment, obj, key, 2);
+    }, 'expected [Symbol(count)] to increase by 2');
+    err(function() {
+      assert.decreases(increment, obj, key);
+    }, 'expected [Symbol(count)] to decrease');
+  });
+
   it('change', function() {
     var obj = { value: 10, str: 'foo' },
         heroes = ['spiderman', 'superman'],
